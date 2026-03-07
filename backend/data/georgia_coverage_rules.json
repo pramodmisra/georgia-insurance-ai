@@ -1,0 +1,158 @@
+{
+  "auto": {
+    "state": "Georgia",
+    "coverage_type": "auto",
+    "state_minimums": {
+      "bodily_injury_per_person": 25000,
+      "bodily_injury_per_accident": 50000,
+      "property_damage": 25000,
+      "notation": "25/50/25"
+    },
+    "recommended_limits": {
+      "bodily_injury_per_person": 100000,
+      "bodily_injury_per_accident": 300000,
+      "property_damage": 100000,
+      "notation": "100/300/100",
+      "reason": "Medical costs and legal judgments routinely exceed state minimums. Georgia courts are known for large verdicts."
+    },
+    "optional_but_important": {
+      "uninsured_motorist": {
+        "required": false,
+        "recommended": true,
+        "reason": "~13% of Georgia drivers are uninsured. UM coverage protects you if hit by an uninsured driver.",
+        "recommended_limit": "Match your liability limits"
+      },
+      "collision": {
+        "required_by_lender": true,
+        "description": "Covers your vehicle in an accident regardless of fault"
+      },
+      "comprehensive": {
+        "description": "Covers theft, hail, fire, animal strikes — Georgia has significant hail and storm activity"
+      },
+      "medical_payments": {
+        "description": "Covers medical costs for you/passengers regardless of fault. Not PIP (Georgia doesn't require PIP)"
+      }
+    },
+    "georgia_specific_notes": [
+      "Georgia is a fault/tort state — at-fault driver's insurance pays",
+      "SR-22 certificate required after DUI or serious violations",
+      "Uninsured motorist coverage must be OFFERED but can be waived in writing",
+      "Georgia uses modified comparative fault — you can recover if less than 50% at fault"
+    ],
+    "last_updated": "2025-01-01"
+  },
+  "home": {
+    "state": "Georgia",
+    "coverage_type": "home",
+    "state_minimums": null,
+    "lender_requirements": {
+      "dwelling": "Equal to loan amount or replacement cost — whichever is greater",
+      "liability": "Typically $100,000 minimum required by most lenders"
+    },
+    "recommended_coverage": {
+      "dwelling": "Full replacement cost value — not market value",
+      "personal_property": "50-70% of dwelling value (or itemized schedule for high-value items)",
+      "liability": "$300,000 minimum — $500,000 if assets exceed $200K",
+      "loss_of_use": "20% of dwelling value standard",
+      "medical_payments": "$5,000 standard"
+    },
+    "what_is_covered": [
+      "Fire and smoke",
+      "Wind and hail (standard in Georgia)",
+      "Lightning",
+      "Theft and vandalism",
+      "Falling objects",
+      "Weight of ice/snow",
+      "Water damage from plumbing (NOT flooding)"
+    ],
+    "what_is_NOT_covered": [
+      "Flooding (requires separate NFIP or private flood policy)",
+      "Earthquake",
+      "Normal wear and tear",
+      "Mold (often excluded or limited)",
+      "Sewer backup (available as endorsement)",
+      "Home-based business liability"
+    ],
+    "georgia_specific_notes": [
+      "Georgia flood events are more common than residents assume — especially Metro Atlanta",
+      "Wind/hail deductibles are common — may be 1-2% of dwelling value",
+      "Construction costs have risen 30%+ since 2020 — many homes are underinsured",
+      "Georgia has no state-mandated minimum homeowners requirement, but lenders require it"
+    ],
+    "available_endorsements": [
+      "Sewer/water backup",
+      "Scheduled personal property (jewelry, art, collections)",
+      "Home business endorsement",
+      "Extended replacement cost",
+      "Identity theft protection",
+      "Equipment breakdown"
+    ],
+    "last_updated": "2025-01-01"
+  },
+  "umbrella": {
+    "state": "Georgia",
+    "coverage_type": "umbrella",
+    "description": "Personal liability umbrella policy — sits above auto and home liability limits",
+    "state_minimums": null,
+    "recommended_coverage": {
+      "minimum": 1000000,
+      "for_high_net_worth": 2000000,
+      "for_significant_assets": 5000000
+    },
+    "what_it_covers": [
+      "Liability above auto policy limits",
+      "Liability above home policy limits",
+      "Personal injury claims (libel, slander)",
+      "Worldwide coverage",
+      "Defense costs beyond primary limits"
+    ],
+    "georgia_specific_notes": [
+      "Georgia courts have significant social inflation — jury verdicts exceeding $1M are not uncommon",
+      "Anyone with assets over $100K should seriously consider umbrella coverage",
+      "Typical annual cost: $150-$400 for $1M coverage",
+      "Requires minimum auto and home liability limits to qualify (usually 100/300 auto, $300K home)"
+    ],
+    "triggers_to_recommend": [
+      "Home ownership",
+      "Net worth > $100,000",
+      "Teen drivers",
+      "Swimming pool or trampoline",
+      "Dog ownership (certain breeds)",
+      "Rental property ownership"
+    ],
+    "last_updated": "2025-01-01"
+  },
+  "flood": {
+    "state": "Georgia",
+    "coverage_type": "flood",
+    "description": "Flood insurance — NOT included in standard homeowners policies",
+    "options": {
+      "NFIP": {
+        "name": "National Flood Insurance Program",
+        "administered_by": "FEMA",
+        "max_dwelling_coverage": 250000,
+        "max_contents_coverage": 100000,
+        "waiting_period": "30 days (with exceptions)",
+        "availability": "Available in most Georgia communities"
+      },
+      "private_flood": {
+        "description": "Private market flood insurance — often higher limits, faster claims",
+        "typical_advantage": "May cover additional living expenses, faster payouts",
+        "check_with": "Your independent agent for current private flood market options"
+      }
+    },
+    "georgia_specific_notes": [
+      "Georgia has over 100 miles of coastline and significant river flood plains",
+      "Metro Atlanta has experienced major flooding events",
+      "Only 4% of Georgia homeowners have flood insurance — one of the lowest rates nationally",
+      "25% of flood claims come from moderate or low-risk zones",
+      "Check your property's FEMA flood zone at msc.fema.gov"
+    ],
+    "cost_range": {
+      "low_risk_zone": "$400-800/year",
+      "moderate_risk_zone": "$800-1500/year",
+      "high_risk_zone": "$1500-5000+/year"
+    },
+    "last_updated": "2025-01-01"
+  }
+}
