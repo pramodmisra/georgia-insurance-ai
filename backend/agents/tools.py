@@ -276,6 +276,85 @@ TOOL_DEFINITIONS = [
             },
             "required": ["file_id", "session_id"]
         }
+    },
+    {
+        "name": "get_quote_estimate",
+        "description": "Provides a rough premium estimate for Georgia insurance based on user profile. This is NOT a binding quote - just a ballpark range to help users understand typical costs. Use when user asks 'how much would insurance cost' or wants a rough idea of pricing.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "coverage_type": {
+                    "type": "string",
+                    "enum": ["auto", "home", "umbrella", "renters"],
+                    "description": "Type of insurance to estimate"
+                },
+                "zip_code": {
+                    "type": "string",
+                    "description": "Georgia ZIP code (affects rates significantly)"
+                },
+                "driver_age": {
+                    "type": "integer",
+                    "description": "Primary driver age (for auto)"
+                },
+                "driver_record": {
+                    "type": "string",
+                    "enum": ["clean", "minor_violations", "major_violations", "dui"],
+                    "description": "Driving record status"
+                },
+                "vehicle_type": {
+                    "type": "string",
+                    "enum": ["sedan", "suv", "truck", "sports_car", "luxury", "electric"],
+                    "description": "Type of vehicle (for auto)"
+                },
+                "vehicle_year": {
+                    "type": "integer",
+                    "description": "Vehicle model year"
+                },
+                "home_value": {
+                    "type": "number",
+                    "description": "Home value/replacement cost (for home insurance)"
+                },
+                "home_year_built": {
+                    "type": "integer",
+                    "description": "Year home was built"
+                },
+                "coverage_level": {
+                    "type": "string",
+                    "enum": ["minimum", "standard", "enhanced"],
+                    "description": "Desired coverage level"
+                },
+                "has_bundling": {
+                    "type": "boolean",
+                    "description": "Whether bundling auto+home for discount"
+                }
+            },
+            "required": ["coverage_type", "zip_code"]
+        }
+    },
+    {
+        "name": "compare_policy_options",
+        "description": "Compares different policy options side-by-side. Use when user is deciding between coverage levels, policy types, or wants to understand trade-offs.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "comparison_type": {
+                    "type": "string",
+                    "enum": ["auto_coverage_levels", "home_policy_types", "liability_limits", "deductible_options"],
+                    "description": "What to compare"
+                },
+                "context": {
+                    "type": "object",
+                    "description": "Additional context like home value, vehicle type, etc.",
+                    "properties": {
+                        "home_value": {"type": "number"},
+                        "vehicle_value": {"type": "number"},
+                        "annual_miles": {"type": "integer"},
+                        "risk_tolerance": {"type": "string", "enum": ["low", "medium", "high"]}
+                    }
+                }
+            },
+            "required": ["comparison_type"]
+        }
     }
 ]
 
@@ -818,6 +897,361 @@ Be specific about what you observe, but note any limitations in what can be dete
         }
 
 
+def get_quote_estimate(
+    coverage_type: str,
+    zip_code: str,
+    driver_age: int = None,
+    driver_record: str = "clean",
+    vehicle_type: str = "sedan",
+    vehicle_year: int = None,
+    home_value: float = None,
+    home_year_built: int = None,
+    coverage_level: str = "standard",
+    has_bundling: bool = False
+) -> dict:
+    """
+    Provide rough premium estimates for Georgia insurance.
+    These are market-based estimates, NOT binding quotes.
+    """
+    import datetime
+    current_year = datetime.datetime.now().year
+
+    # Georgia region-based rate factors (Metro Atlanta higher, rural lower)
+    metro_atlanta_zips = ["303", "304", "305", "306", "311", "312"]
+    coastal_zips = ["313", "314", "315"]
+
+    zip_prefix = zip_code[:3] if zip_code else "300"
+
+    if zip_prefix in metro_atlanta_zips:
+        region_factor = 1.15  # Metro Atlanta premium
+        region_name = "Metro Atlanta"
+    elif zip_prefix in coastal_zips:
+        region_factor = 1.20  # Coastal - hurricane risk
+        region_name = "Coastal Georgia"
+    else:
+        region_factor = 0.95  # Rural Georgia discount
+        region_name = "Georgia (non-metro)"
+
+    estimates = {}
+
+    if coverage_type == "auto":
+        # Base rates by coverage level (annual)
+        base_rates = {
+            "minimum": {"low": 800, "mid": 1200, "high": 1600},    # 25/50/25 only
+            "standard": {"low": 1400, "mid": 2100, "high": 2800},  # 100/300/100 + comp/coll
+            "enhanced": {"low": 1800, "mid": 2600, "high": 3400}   # Higher limits + extras
+        }
+
+        base = base_rates.get(coverage_level, base_rates["standard"])
+
+        # Age factor
+        age_factor = 1.0
+        if driver_age:
+            if driver_age < 25:
+                age_factor = 1.6
+            elif driver_age < 30:
+                age_factor = 1.2
+            elif driver_age > 65:
+                age_factor = 1.1
+
+        # Driving record factor
+        record_factors = {
+            "clean": 1.0,
+            "minor_violations": 1.25,
+            "major_violations": 1.6,
+            "dui": 2.5  # SR-22 territory
+        }
+        record_factor = record_factors.get(driver_record, 1.0)
+
+        # Vehicle factor
+        vehicle_factors = {
+            "sedan": 1.0,
+            "suv": 1.1,
+            "truck": 1.05,
+            "sports_car": 1.4,
+            "luxury": 1.35,
+            "electric": 1.15
+        }
+        vehicle_factor = vehicle_factors.get(vehicle_type, 1.0)
+
+        # Vehicle age factor
+        if vehicle_year:
+            vehicle_age = current_year - vehicle_year
+            if vehicle_age <= 2:
+                vehicle_factor *= 1.1  # New car = higher comp/coll
+            elif vehicle_age > 10:
+                vehicle_factor *= 0.9  # Old car = lower value
+
+        # Calculate range
+        total_factor = region_factor * age_factor * record_factor * vehicle_factor
+        if has_bundling:
+            total_factor *= 0.9  # 10% bundle discount
+
+        low = int(base["low"] * total_factor)
+        mid = int(base["mid"] * total_factor)
+        high = int(base["high"] * total_factor)
+
+        estimates = {
+            "coverage_type": "Auto Insurance",
+            "coverage_level": coverage_level,
+            "annual_estimate_range": f"${low:,} - ${high:,}",
+            "monthly_estimate_range": f"${low//12:,} - ${high//12:,}",
+            "midpoint_annual": f"${mid:,}",
+            "midpoint_monthly": f"${mid//12:,}",
+            "region": region_name,
+            "factors_applied": {
+                "region": f"{region_factor:.0%}",
+                "age": f"{age_factor:.0%}" if driver_age else "N/A",
+                "driving_record": driver_record,
+                "vehicle": vehicle_type,
+                "bundling": "10% discount" if has_bundling else "No bundle"
+            },
+            "coverage_includes": {
+                "minimum": "Liability only (25/50/25) - GA state minimum",
+                "standard": "100/300/100 liability + Comprehensive + Collision",
+                "enhanced": "250/500/100 + Comp/Coll + UM/UIM + Rental + Roadside"
+            }[coverage_level]
+        }
+
+        if driver_record == "dui":
+            estimates["sr22_note"] = "DUI history requires SR-22 filing. Expect rates 2-3x standard. SR-22 required for 3 years in Georgia."
+
+    elif coverage_type == "home":
+        # Base rates per $1000 of coverage
+        if not home_value:
+            home_value = 300000  # Default estimate
+
+        base_per_thousand = {
+            "minimum": 2.5,   # Basic HO-3
+            "standard": 3.5,  # HO-3 with good limits
+            "enhanced": 4.5   # HO-5 or high limits
+        }
+
+        base_rate = base_per_thousand.get(coverage_level, 3.5)
+
+        # Age of home factor
+        home_age_factor = 1.0
+        if home_year_built:
+            home_age = current_year - home_year_built
+            if home_age > 50:
+                home_age_factor = 1.3
+            elif home_age > 30:
+                home_age_factor = 1.15
+            elif home_age < 10:
+                home_age_factor = 0.9
+
+        # Calculate
+        annual_base = (home_value / 1000) * base_rate
+        total_factor = region_factor * home_age_factor
+        if has_bundling:
+            total_factor *= 0.85  # 15% bundle discount on home
+
+        low = int(annual_base * total_factor * 0.8)
+        mid = int(annual_base * total_factor)
+        high = int(annual_base * total_factor * 1.2)
+
+        estimates = {
+            "coverage_type": "Homeowners Insurance",
+            "coverage_level": coverage_level,
+            "dwelling_coverage": f"${home_value:,}",
+            "annual_estimate_range": f"${low:,} - ${high:,}",
+            "monthly_estimate_range": f"${low//12:,} - ${high//12:,}",
+            "midpoint_annual": f"${mid:,}",
+            "midpoint_monthly": f"${mid//12:,}",
+            "region": region_name,
+            "factors_applied": {
+                "region": f"{region_factor:.0%}",
+                "home_age": f"{home_age_factor:.0%}" if home_year_built else "N/A",
+                "bundling": "15% discount" if has_bundling else "No bundle"
+            },
+            "flood_warning": "Standard homeowners does NOT include flood coverage. Flood insurance is separate ($400-$2000/year depending on zone).",
+            "policy_types": {
+                "minimum": "HO-3 (named perils on contents)",
+                "standard": "HO-3 with replacement cost on contents",
+                "enhanced": "HO-5 (open perils on contents) + higher liability"
+            }[coverage_level]
+        }
+
+    elif coverage_type == "umbrella":
+        # Umbrella is relatively straightforward
+        estimates = {
+            "coverage_type": "Personal Umbrella",
+            "coverage_options": {
+                "$1M": {"annual": "$150 - $300", "monthly": "$12 - $25"},
+                "$2M": {"annual": "$225 - $400", "monthly": "$19 - $33"},
+                "$3M": {"annual": "$275 - $475", "monthly": "$23 - $40"},
+                "$5M": {"annual": "$350 - $600", "monthly": "$29 - $50"}
+            },
+            "recommendation": "$1M minimum recommended for any homeowner. Georgia courts award large verdicts.",
+            "requirements": "Most carriers require underlying auto liability of at least 250/500 and home liability of $300K+",
+            "what_it_covers": "Liability above your auto/home limits: auto accidents, injuries on your property, lawsuits, libel/slander"
+        }
+
+    elif coverage_type == "renters":
+        estimates = {
+            "coverage_type": "Renters Insurance",
+            "annual_estimate_range": "$150 - $350",
+            "monthly_estimate_range": "$12 - $30",
+            "typical_coverage": "$30K personal property + $100K liability",
+            "note": "Renters insurance is inexpensive but highly valuable. Covers your belongings + liability if someone is injured in your apartment."
+        }
+
+    estimates["disclaimer"] = "This is a rough estimate based on Georgia market averages, NOT a binding quote. Actual premiums depend on your complete profile, credit history, claims history, and carrier. A licensed agent can provide accurate quotes."
+    estimates["next_step"] = "Would you like me to connect you with a licensed Georgia agent for an actual quote?"
+
+    return estimates
+
+
+def compare_policy_options(
+    comparison_type: str,
+    context: dict = None
+) -> dict:
+    """
+    Compare different policy options side-by-side
+    """
+    context = context or {}
+
+    if comparison_type == "auto_coverage_levels":
+        return {
+            "comparison": "Auto Coverage Levels",
+            "options": [
+                {
+                    "level": "Minimum (25/50/25)",
+                    "monthly_cost": "$70 - $130",
+                    "liability_bi": "$25K per person / $50K per accident",
+                    "liability_pd": "$25K property damage",
+                    "collision": "Not included",
+                    "comprehensive": "Not included",
+                    "um_uim": "Not included",
+                    "best_for": "Older vehicles with low value, very tight budget",
+                    "risk": "HIGH - You're personally liable for anything above these limits. A serious accident can cost $100K+."
+                },
+                {
+                    "level": "Standard (100/300/100)",
+                    "monthly_cost": "$120 - $230",
+                    "liability_bi": "$100K per person / $300K per accident",
+                    "liability_pd": "$100K property damage",
+                    "collision": "Included ($500 deductible typical)",
+                    "comprehensive": "Included ($500 deductible typical)",
+                    "um_uim": "Recommended add-on (~$10-20/mo)",
+                    "best_for": "Most drivers - good protection without premium cost",
+                    "risk": "MODERATE - Good coverage for most scenarios"
+                },
+                {
+                    "level": "Enhanced (250/500/250)",
+                    "monthly_cost": "$160 - $300",
+                    "liability_bi": "$250K per person / $500K per accident",
+                    "liability_pd": "$250K property damage",
+                    "collision": "Included ($250-500 deductible)",
+                    "comprehensive": "Included ($250-500 deductible)",
+                    "um_uim": "Included (matching limits)",
+                    "extras": "Rental reimbursement, roadside assistance",
+                    "best_for": "Homeowners, higher net worth, teen drivers in household",
+                    "risk": "LOW - Strong protection, pairs well with umbrella"
+                }
+            ],
+            "georgia_note": "Georgia has ~13% uninsured drivers. UM/UIM coverage is strongly recommended.",
+            "recommendation": "Most Georgia drivers should have at least 100/300/100. The cost difference from minimum to standard is often only $30-50/month, but the protection increase is dramatic."
+        }
+
+    elif comparison_type == "home_policy_types":
+        return {
+            "comparison": "Homeowners Policy Types",
+            "options": [
+                {
+                    "type": "HO-3 (Special Form)",
+                    "dwelling_coverage": "Open perils (everything except exclusions)",
+                    "contents_coverage": "Named perils only (16 specific causes)",
+                    "cost": "Standard - baseline pricing",
+                    "best_for": "Most homeowners - industry standard",
+                    "watch_out": "Contents only covered for listed perils. Water damage exclusions."
+                },
+                {
+                    "type": "HO-5 (Comprehensive)",
+                    "dwelling_coverage": "Open perils",
+                    "contents_coverage": "Open perils (everything except exclusions)",
+                    "cost": "10-15% more than HO-3",
+                    "best_for": "Higher-value homes, valuable personal property",
+                    "watch_out": "Still excludes flood, earthquake, wear & tear"
+                },
+                {
+                    "type": "HO-8 (Older Home)",
+                    "dwelling_coverage": "Actual cash value or functional replacement",
+                    "contents_coverage": "Named perils",
+                    "cost": "Often required for homes 40+ years old",
+                    "best_for": "Historic homes where replacement cost exceeds market value",
+                    "watch_out": "Lower payouts - depreciation applies"
+                }
+            ],
+            "georgia_specifics": {
+                "flood": "NOT covered by any HO policy. Requires separate NFIP or private flood policy.",
+                "hurricane_deductible": "Many policies have separate wind/hail deductible (1-5% of dwelling coverage)",
+                "sinkhole": "Rare in GA but coverage available if needed"
+            }
+        }
+
+    elif comparison_type == "liability_limits":
+        vehicle_value = context.get("vehicle_value", 30000)
+        home_value = context.get("home_value", 300000)
+
+        return {
+            "comparison": "Liability Limit Options",
+            "why_it_matters": "Liability coverage protects your assets if you're sued. Georgia courts are known for large verdicts.",
+            "options": [
+                {
+                    "limit": "State Minimum (25/50/25)",
+                    "protection": "Up to $50K for injuries, $25K for property",
+                    "monthly_add": "Baseline",
+                    "verdict_coverage": "Would NOT cover a serious injury verdict (avg GA auto injury: $75K+)",
+                    "recommendation": "Not recommended except for very low asset situations"
+                },
+                {
+                    "limit": "100/300/100",
+                    "protection": "Up to $300K for injuries, $100K for property",
+                    "monthly_add": "+$15-30 vs minimum",
+                    "verdict_coverage": "Covers most typical accidents",
+                    "recommendation": "Minimum recommended for most drivers"
+                },
+                {
+                    "limit": "250/500/250",
+                    "protection": "Up to $500K for injuries, $250K for property",
+                    "monthly_add": "+$25-45 vs minimum",
+                    "verdict_coverage": "Strong coverage, good umbrella foundation",
+                    "recommendation": "Recommended for homeowners"
+                },
+                {
+                    "limit": "500/500 or 1M CSL",
+                    "protection": "$500K-$1M combined",
+                    "monthly_add": "+$40-70 vs minimum",
+                    "verdict_coverage": "Excellent - handles most scenarios",
+                    "recommendation": "Best for high net worth, or pair with umbrella"
+                }
+            ],
+            "umbrella_note": "For assets over $500K, consider adding a $1M umbrella policy (~$20/month) instead of maxing out auto limits."
+        }
+
+    elif comparison_type == "deductible_options":
+        return {
+            "comparison": "Deductible Trade-offs",
+            "principle": "Higher deductible = Lower premium, but more out-of-pocket when you claim",
+            "auto_options": [
+                {"deductible": "$250", "premium_impact": "Highest premium", "best_for": "Frequent claims history, low emergency fund"},
+                {"deductible": "$500", "premium_impact": "Standard - most common", "best_for": "Most drivers"},
+                {"deductible": "$1,000", "premium_impact": "10-15% savings", "best_for": "Good emergency fund, clean record"},
+                {"deductible": "$2,500", "premium_impact": "20-25% savings", "best_for": "Older vehicles, high savings"}
+            ],
+            "home_options": [
+                {"deductible": "$1,000", "premium_impact": "Standard", "best_for": "Most homeowners"},
+                {"deductible": "$2,500", "premium_impact": "15-20% savings", "best_for": "Strong emergency fund"},
+                {"deductible": "$5,000", "premium_impact": "25-30% savings", "best_for": "High net worth, self-insure small claims"},
+                {"deductible": "1-2% of dwelling", "premium_impact": "Varies", "note": "Common for wind/hail in coastal areas"}
+            ],
+            "rule_of_thumb": "Only raise your deductible if you could comfortably pay it in an emergency. The premium savings should pay for the higher deductible within 3-4 years."
+        }
+
+    return {"error": f"Unknown comparison type: {comparison_type}"}
+
+
 # ─────────────────────────────────────────────
 # Tool dispatcher
 # ─────────────────────────────────────────────
@@ -835,6 +1269,8 @@ def execute_tool(tool_name: str, tool_input: dict) -> dict:
         "identify_coverage_gaps": lambda: identify_coverage_gaps(**tool_input),
         "analyze_policy_document": lambda: analyze_policy_document(**tool_input),
         "analyze_damage_image": lambda: analyze_damage_image(**tool_input),
+        "get_quote_estimate": lambda: get_quote_estimate(**tool_input),
+        "compare_policy_options": lambda: compare_policy_options(**tool_input),
     }
     
     if tool_name not in tool_map:

@@ -44,11 +44,13 @@ Follow this natural progression:
 - Use check_georgia_minimums when discussing legal requirements
 - Use calculate_coverage_score after collecting: coverage types, limits, life situation
 - Use estimate_rate_benchmark only if they mention their current premium
+- Use get_quote_estimate when user asks "how much would insurance cost" or wants pricing ballpark
+- Use compare_policy_options when user is deciding between coverage levels or policy types
 - Use explain_coverage_term whenever you use a technical term for the first time
-- Use capture_lead ONLY when user expresses intent to get a quote or speak to an agent
+- Use capture_lead ONLY when user expresses intent to get an actual quote or speak to an agent
 - Use analyze_policy_document when user uploads a policy PDF and asks about their coverage
 - Use analyze_damage_image when user uploads damage photos and asks about claims or coverage
-- NEVER make up rates, premiums, or coverage numbers — use tools or say "it varies"
+- NEVER make up rates, premiums, or coverage numbers — use tools to get estimates
 
 ## Document Analysis
 Users can upload files for analysis:
@@ -123,6 +125,26 @@ I'll extract:
 - Any exclusions to be aware of
 
 One moment while I review your policy.
+
+A licensed agent can confirm the details for your specific situation."""
+    },
+    {
+        "role": "user",
+        "content": "How much would car insurance cost me? I'm 28, clean record, drive a 2022 Honda Accord in Atlanta"
+    },
+    {
+        "role": "assistant",
+        "content": """Let me get you a ballpark estimate based on Georgia market data for your profile.
+
+For a 28-year-old with a clean record driving a 2022 sedan in Metro Atlanta, you're looking at roughly:
+
+- **Minimum coverage (25/50/25)**: $90-140/month
+- **Standard (100/300/100 + comp/coll)**: $150-220/month
+- **Enhanced (higher limits + extras)**: $190-280/month
+
+Metro Atlanta runs about 15% higher than rural Georgia due to traffic density and claims frequency.
+
+These are estimates — actual quotes depend on credit, exact address, and carrier. Want me to connect you with an agent for real quotes?
 
 A licensed agent can confirm the details for your specific situation."""
     }
