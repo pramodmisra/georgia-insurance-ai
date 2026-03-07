@@ -1,0 +1,35 @@
+# Render Blueprint - Backend API only (for MCP Marketplace)
+# Deploy: https://render.com/deploy?repo=https://github.com/pramodmisra/georgia-insurance-ai
+
+services:
+  - type: web
+    name: georgia-insurance-api
+    runtime: python
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        value: sqlite:///./insurance.db
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: AGENT_EMAIL
+        value: ai@snellingswalters.com
+      - key: FRONTEND_URL
+        value: https://georgia-insurance-ai.onrender.com
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: insurance-docs
+    healthCheckPath: /health
+    autoDeploy: true
