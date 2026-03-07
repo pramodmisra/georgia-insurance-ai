@@ -2,6 +2,17 @@
 
 An AI-powered lead generation platform for personal lines insurance in Georgia. Uses Claude as an intelligent insurance advisor (Gia) to help consumers understand their coverage, identify gaps, and connect with licensed agents.
 
+## One-Click Deploy
+
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/new?template=https://github.com/pramodmisra/georgia-insurance-ai)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/pramodmisra/georgia-insurance-ai)
+
+**After deploying, set these environment variables:**
+- `ANTHROPIC_API_KEY` - Your Anthropic API key
+- `SUPABASE_URL` - Your Supabase project URL
+- `SUPABASE_KEY` - Your Supabase service role key
+
 ## Features
 
 - **AI Insurance Advisor (Gia)** - Conversational AI that helps users understand auto, home, and umbrella coverage
