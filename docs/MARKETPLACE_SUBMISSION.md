@@ -89,7 +89,7 @@ BACKEND_URL=http://localhost:8000 node server.js
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/snellings-walters/georgia-insurance-ai"
+    "url": "https://github.com/pramodmisra/georgia-insurance-ai"
   },
   "categories": ["finance", "insurance", "productivity"],
   "keywords": ["insurance", "georgia", "auto", "home", "umbrella", "quotes"],
@@ -102,13 +102,13 @@ BACKEND_URL=http://localhost:8000 node server.js
     "command": "node",
     "args": ["server.js"],
     "env": {
-      "BACKEND_URL": "https://api.georgia-insurance.ai"
+      "BACKEND_URL": "https://georgia-insurance-api.onrender.com"
     }
   },
   "pricing": "free",
   "support": {
     "email": "ai@snellingswalters.com",
-    "docs": "https://github.com/snellings-walters/georgia-insurance-ai/docs"
+    "docs": "https://github.com/pramodmisra/georgia-insurance-ai/tree/main/docs"
   }
 }
 ```
@@ -143,8 +143,8 @@ All quote estimates include:
 - [x] Disclaimers included in all estimates
 - [x] Lead submission working
 - [x] Documentation complete
-- [ ] Deploy backend to production URL
-- [ ] Update BACKEND_URL in manifest
+- [x] Deploy backend to production URL (https://georgia-insurance-api.onrender.com)
+- [x] Update BACKEND_URL in manifest
 - [ ] Submit to platform.claude.com/plugins/submit
 - [ ] Await review approval
 

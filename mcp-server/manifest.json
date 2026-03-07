@@ -1,0 +1,33 @@
+{
+  "name": "georgia-insurance-advisor",
+  "version": "1.0.0",
+  "description": "Georgia personal lines insurance advisor with quote estimates and agent connection",
+  "author": {
+    "name": "Snellings Walters Insurance Agency",
+    "email": "ai@snellingswalters.com",
+    "url": "https://snellingswalters.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pramodmisra/georgia-insurance-ai"
+  },
+  "categories": ["finance", "insurance", "productivity"],
+  "keywords": ["insurance", "georgia", "auto", "home", "umbrella", "quotes"],
+  "capabilities": {
+    "tools": true,
+    "resources": false,
+    "prompts": false
+  },
+  "server": {
+    "command": "node",
+    "args": ["server.js"],
+    "env": {
+      "BACKEND_URL": "https://georgia-insurance-api.onrender.com"
+    }
+  },
+  "pricing": "free",
+  "support": {
+    "email": "ai@snellingswalters.com",
+    "docs": "https://github.com/pramodmisra/georgia-insurance-ai/tree/main/docs"
+  }
+}
